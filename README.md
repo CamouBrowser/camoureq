@@ -1,7 +1,7 @@
 # camoureq
 
 HTTP requests that look like Chrome or Firefox on the wire. Free to use. It also recognises anti-bot
-challenges; solving them through CaptchaKraken is [coming soon](#solving-challenges-coming-soon).
+challenges, and [solves them through CaptchaKraken](#solving-challenges).
 
 - **The browser's handshake.** Every request carries the TLS ClientHello and HTTP/2 settings of a real
   Chrome or Firefox release, with its headers in its order, compressed the way it compresses them.
@@ -49,10 +49,10 @@ cannot be reached raises `camoureq.RequestError`; every error camoureq itself re
 a `camoureq.CamoureqError`. The proxy is optional: `camoureq.Session()` connects directly. Give each
 thread its own session.
 
-## Solving challenges (coming soon)
+## Solving challenges
 
-**Not open to the public yet.** CaptchaKraken does not accept challenge tasks from new accounts, so a key
-you sign up for today cannot solve them. This is how it will work:
+Give the session a CaptchaKraken key and a proxy, and camoureq solves a challenge for you. This is how
+it works:
 
 ```python
 import camoureq
