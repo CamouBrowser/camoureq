@@ -1,8 +1,7 @@
 # camoureq
 
-HTTP requests that look like Chrome or Firefox on the wire. Free to use on its own; with a
-[CaptchaKraken](https://captchakraken.com/signin?from=camoureq) key and a proxy it can also get past
-Cloudflare, DataDome, AWS WAF, PerimeterX and Imperva challenges (**beta**).
+HTTP requests that look like Chrome or Firefox on the wire. Free to use. It also recognises anti-bot
+challenges; solving them through CaptchaKraken is [coming soon](#solving-challenges-coming-soon).
 
 - **The browser's handshake.** Every request carries the TLS ClientHello and HTTP/2 settings of a real
   Chrome or Firefox release, with its headers in its order, compressed the way it compresses them.
@@ -13,8 +12,8 @@ Cloudflare, DataDome, AWS WAF, PerimeterX and Imperva challenges (**beta**).
   handshake is always the one of the version the user agent names.
 - **Current.** Sessions use the newest version of each browser that enough real visitors have. What it
   sends is learned from those visitors and ships in camoureq's next release.
-- **Challenges recognised by vendor.** Cloudflare, DataDome, AWS WAF, PerimeterX and Imperva are
-  detected and can be solved; Akamai and Kasada are detected.
+- **Challenges recognised by vendor.** Cloudflare, DataDome, AWS WAF, PerimeterX, Imperva, Akamai and
+  Kasada.
 
 ```
 pip install camoureq
@@ -45,12 +44,15 @@ camoureq's own:
   `perimeterx`, `aws_waf`, `kasada`), or `None`.
 - `protocol`: `h1`, `h2` or `h3`, what the response came over.
 
-Without a CaptchaKraken key a challenge comes back as it is, with `blocked=True`. A site or proxy that
+A challenge comes back as it is, with `blocked=True`. A site or proxy that
 cannot be reached raises `camoureq.RequestError`; every error camoureq itself reports about a request is
 a `camoureq.CamoureqError`. The proxy is optional: `camoureq.Session()` connects directly. Give each
 thread its own session.
 
-## Solving challenges (beta)
+## Solving challenges (coming soon)
+
+**Not open to the public yet.** CaptchaKraken does not accept challenge tasks from new accounts, so a key
+you sign up for today cannot solve them. This is how it will work:
 
 ```python
 import camoureq
@@ -87,8 +89,6 @@ builds its content in the browser gives you its HTML as served, before any scrip
 - Cloudflare, DataDome, AWS WAF, PerimeterX and Imperva challenges are sent to be solved. Akamai and
   Kasada are detected only: no solve is attempted, and nothing is charged. The same goes for a page that
   blocks the visitor outright and offers no challenge.
-
-Sign up for a key at [captchakraken.com](https://captchakraken.com/signin?from=camoureq).
 
 ## Managed mode (coming soon)
 

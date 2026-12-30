@@ -7,7 +7,7 @@ vendor. The README has the full API; this is what an agent needs to get right.
 
 | You have | Use |
 |---|---|
-| A proxy and a CaptchaKraken key (`ck_live_…`) | `Session(proxy=…, captchakraken_key=…)`: challenges are solved (beta) |
+| A proxy and a CaptchaKraken key (`ck_live_…`) | `Session(proxy=…, captchakraken_key=…)`: challenges are solved. Coming soon: CaptchaKraken does not accept new accounts for this yet |
 | Only a proxy, or neither | `Session(proxy=…)` or `Session()`: challenges come back `blocked` |
 
 A key without a proxy is refused. `managed=True`, which will bring its own proxies and solving, has not

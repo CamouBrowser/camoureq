@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "camoureq"
 dynamic = ["version"]
-description = "HTTP requests with Chrome's and Firefox's network fingerprints that can solve the anti-bot challenges they meet"
+description = "HTTP requests with Chrome's and Firefox's network fingerprints, over HTTP/2 and HTTP/3"
 readme = "README.md"
 license = "LGPL-3.0-or-later"
 license-files = ["LICENSE", "NOTICE", "native/LICENSE-httpcloak", "native/THIRD_PARTY_LICENSES"]
