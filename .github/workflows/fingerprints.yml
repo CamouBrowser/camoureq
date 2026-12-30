@@ -1,0 +1,123 @@
+name: Fingerprints
+
+# Keeps the browser versions camoureq sends current, from what real visitors sent: fp-process publishes that
+# every Monday, and this takes over each new version enough of them use, runs CI on it on every platform and
+# merges it. When nothing but fingerprints has changed since the last release, it also publishes the next one.
+# It opens no browser.
+on:
+  schedule:
+    - cron: "17 6 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: fingerprints
+
+jobs:
+  # The only job that has the token for the private fp-process. It installs nothing and runs no code of this
+  # repository or its dependencies, and its environment lets it run from dev only.
+  download:
+    runs-on: ubuntu-24.04
+    environment: fp-process
+    permissions: {}
+    steps:
+      - name: Download what visitors send
+        env:
+          GH_TOKEN: ${{ secrets.FP_PROCESS_READ_TOKEN }}
+        run: gh release download --repo CamouBrowser/fp-process --pattern netprint.tar
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: netprint
+          path: netprint.tar
+          retention-days: 1
+
+  update:
+    needs: download
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.propose.outputs.commit }}
+      version: ${{ steps.propose.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # with the version tags
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install, with the newest browserforge
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[dev]'
+          .venv/bin/pip install --upgrade browserforge
+          version="$(.venv/bin/python -c 'from importlib.metadata import version; print(version("browserforge"))')"
+          sed -i -E "s/browserforge==[0-9.]+/browserforge==$version/" pyproject.toml
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: netprint
+          path: ${{ runner.temp }}
+      - name: Learn what visitors send
+        run: .venv/bin/python scripts/learn_fingerprints.py "$RUNNER_TEMP/netprint.tar"
+      - name: Push the update to a branch
+        id: propose
+        run: |
+          git add pyproject.toml camoureq/fingerprints
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C update-fingerprints
+          git commit -qm "New fingerprints"
+          version="$(.venv/bin/python scripts/next_version.py)"
+          git add camoureq/_version.py
+          git reset --soft HEAD^
+          git commit -m "Update the browser fingerprints and browserforge" -m "$(git diff --cached --stat)"
+          git push --force origin update-fingerprints
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  # GitHub starts no CI on what a workflow pushes, so it is run from here.
+  ci:
+    needs: update
+    if: needs.update.outputs.commit != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.update.outputs.commit }}
+
+  merge:
+    needs: [update, ci]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.update.outputs.commit }}
+          fetch-depth: 0
+      # A fast-forward only: when the branch has moved on since, this fails and the next run starts anew.
+      - run: |
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          git push origin --delete update-fingerprints
+
+  # What a workflow does with its own token starts no other workflow, a published release included, so
+  # release.yml is started on the new tag.
+  publish:
+    needs: [update, merge]
+    if: needs.update.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: v${{ needs.update.outputs.version }}
+    steps:
+      - run: |
+          gh release create "$TAG" --target "${{ needs.update.outputs.commit }}" --title "$TAG" \
+            --notes "New browser fingerprints, learned from real visitors."
+          gh workflow run release.yml --ref "$TAG"

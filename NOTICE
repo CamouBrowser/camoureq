@@ -1,0 +1,24 @@
+camoureq
+Copyright (C) 2026 the camoureq authors
+Licensed under the GNU Lesser General Public License, version 3 or later (see LICENSE).
+
+camoureq's transport (native/ and camoureq/_transport/) began as a copy of httpcloak by sardanioss,
+https://github.com/sardanioss/httpcloak, at commit 2e5a3b03999cddfe9a9d60bef8bc4cf320d9e96d
+(release 1.7.4), under the MIT licence in native/LICENSE-httpcloak. camoureq is not a fork of it:
+the code was copied into this repository, renamed as camoureq's own Go module and changed from there.
+
+  native/*                          httpcloak's Go core
+  native/clib/                      httpcloak's C library bindings (bindings/clib)
+  camoureq/_transport/client.py     httpcloak's Python binding (bindings/python/httpcloak/client.py)
+
+native/third_party/quic-go/ is a copy of sardanioss's fork of quic-go,
+https://github.com/sardanioss/quic-go, v1.2.31 (commit a23a70502e574d00edba66246f02682f1869162d),
+under the MIT licence in native/third_party/quic-go/LICENSE, changed to send the browsers' QUIC handshakes.
+
+native/third_party/net/ is a part of sardanioss's fork of golang.org/x/net,
+https://github.com/sardanioss/net, v1.2.14 (commit c66790e43250820099f221ce4fbb431afc15977d), under the
+BSD licence in native/third_party/net/LICENSE: its HTTP/2 client and the packages that needs, changed to
+compress headers and size frames as the browsers do.
+
+The licences of every Go module compiled into the transport library are in
+native/THIRD_PARTY_LICENSES.

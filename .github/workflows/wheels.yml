@@ -1,0 +1,119 @@
+name: Wheels
+
+# The files a release publishes, built the same way for a pull request (ci.yml) and a release
+# (release.yml), so what CI installs and runs is what PyPI gets.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build instead of the one that started the workflow.
+        type: string
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Named because a job in a container would otherwise run its steps with sh.
+    shell: bash
+
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # cgo links against the C library it is built with, and a wheel may only promise the glibc
+          # it was built against, so the Linux wheels are built and run in the manylinux_2_28 images
+          # (glibc 2.28), pinned by digest.
+          - runner: ubuntu-24.04
+            platform: manylinux_2_28_x86_64
+            container: quay.io/pypa/manylinux_2_28_x86_64@sha256:a68affc83eb85ea2d53c3ae9a72166148da53633b0a0e78b09b4ada08d958f5e # 2026.12.11-1
+          - runner: ubuntu-24.04-arm
+            platform: manylinux_2_28_aarch64
+            container: quay.io/pypa/manylinux_2_28_aarch64@sha256:daedec8eee37001857cff8e048a301ccb6b70ac8e3c7200b6c431a8748028e96 # 2026.12.11-1
+          # The deployment target is MACOS_TARGET in hatch_build.py.
+          - runner: macos-15
+            platform: macosx_12_0_arm64
+            container: ""
+    name: wheel (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.container }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+      - name: Python (manylinux image)
+        if: runner.os == 'Linux'
+        run: echo /opt/python/cp312-cp312/bin >> "$GITHUB_PATH"
+      - name: Python (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Build
+        run: |
+          python -m pip install --group release
+          python -m build --wheel --outdir "$RUNNER_TEMP/built"
+      # Both tools read the compiled library and fail if it needs more than the tag promises:
+      # auditwheel the glibc symbol versions, delocate the deployment target and architecture.
+      - name: Tag for manylinux
+        if: runner.os == 'Linux'
+        run: |
+          auditwheel repair --plat ${{ matrix.platform }} --only-plat --wheel-dir dist "$RUNNER_TEMP"/built/*.whl
+          auditwheel show dist/*.whl
+      - name: Check the macOS tag
+        if: runner.os == 'macOS'
+        run: delocate-wheel --require-archs arm64 --wheel-dir dist -v "$RUNNER_TEMP"/built/*.whl
+      - name: Check the wheel
+        run: |
+          if [ "$(ls dist)" != "$(cd dist && ls camoureq-*-py3-none-${{ matrix.platform }}.whl)" ]; then
+            echo "expected one py3-none-${{ matrix.platform }} wheel in dist/, found: $(ls dist)" >&2
+            exit 1
+          fi
+          twine check --strict dist/*
+      # Installed into a new environment and run from outside the checkout, so only the wheel's
+      # contents are imported. On Linux this runs on the oldest glibc the tag allows.
+      - name: Install and run
+        run: |
+          python -m venv "$RUNNER_TEMP/installed"
+          "$RUNNER_TEMP/installed/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          installed/bin/python -I "$GITHUB_WORKSPACE/scripts/smoke_wheel.py"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: wheel-${{ matrix.platform }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # build makes the sdist and then a wheel from it, which fails if the sdist lacks anything the
+      # transport is built from. That wheel is this machine's and is not published.
+      - name: Build
+        run: |
+          python -m pip install --group release
+          python -m build --outdir "$RUNNER_TEMP/built"
+          mkdir dist
+          cp "$RUNNER_TEMP"/built/*.tar.gz dist/
+          twine check --strict dist/*
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error

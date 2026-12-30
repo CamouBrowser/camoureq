@@ -1,0 +1,11 @@
+{
+  "chrome": {
+    "macos": "chrome-159.0.8154.112",
+    "windows": "chrome-159.0.8154.112"
+  },
+  "firefox": {
+    "linux": "firefox-162.0.2",
+    "macos": "firefox-162.0.2",
+    "windows": "firefox-162.0.2"
+  }
+}

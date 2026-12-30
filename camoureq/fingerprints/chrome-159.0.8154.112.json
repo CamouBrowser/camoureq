@@ -1,0 +1,548 @@
+{
+  "browser": {
+    "name": "chrome",
+    "version": "159.0.8154.112"
+  },
+  "source": "Chrome 159.0.8154.112, Google's stable release build, on Linux, captured by scripts/capture_browsers.py",
+  "tls": {
+    "legacy_version": 771,
+    "ciphers": [
+      2570,
+      4865,
+      4866,
+      4867,
+      49195,
+      49199,
+      49196,
+      49200,
+      52393,
+      52392,
+      49171,
+      49172,
+      156,
+      157,
+      47,
+      53
+    ],
+    "compression": [
+      0
+    ],
+    "extensions": [
+      0,
+      5,
+      10,
+      11,
+      13,
+      16,
+      18,
+      23,
+      27,
+      35,
+      43,
+      45,
+      51,
+      2570,
+      2570,
+      17613,
+      51764,
+      65037,
+      65281
+    ],
+    "extension_lengths": {
+      "45": 2,
+      "23": 0,
+      "35": 0,
+      "5": 5,
+      "18": 0,
+      "0": 14,
+      "65037": 186,
+      "65281": 1,
+      "17613": 5,
+      "13": 26,
+      "16": 14,
+      "11": 2,
+      "43": 7,
+      "51764": 186,
+      "51": 1263,
+      "10": 12,
+      "27": 3
+    },
+    "psk_modes": [
+      1
+    ],
+    "ech_len": 186,
+    "sig_algs": [
+      2570,
+      2308,
+      2309,
+      2310,
+      1027,
+      2052,
+      1025,
+      1283,
+      2053,
+      1281,
+      2054,
+      1537
+    ],
+    "alpn": [
+      "h2",
+      "http/1.1"
+    ],
+    "point_formats": [
+      0
+    ],
+    "supported_versions": [
+      2570,
+      772,
+      771
+    ],
+    "key_shares": [
+      {
+        "group": 2570,
+        "len": 1
+      },
+      {
+        "group": 4588,
+        "len": 1216
+      },
+      {
+        "group": 29,
+        "len": 32
+      }
+    ],
+    "groups": [
+      2570,
+      4588,
+      29,
+      23,
+      24
+    ],
+    "cert_compression": [
+      2
+    ],
+    "ja4": "t13d1517h2_8daaf6152771_cb7bf5808d99",
+    "raw_client_hello": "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"
+  },
+  "http2": {
+    "connection_frames": [
+      {
+        "type": "SETTINGS",
+        "stream": 0,
+        "settings": [
+          [
+            1,
+            65536
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            4,
+            6291456
+          ],
+          [
+            6,
+            262144
+          ]
+        ]
+      },
+      {
+        "type": "WINDOW_UPDATE",
+        "stream": 0,
+        "increment": 15663105
+      }
+    ],
+    "akamai": "1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p",
+    "headers_priority": {
+      "exclusive": true,
+      "depends_on": 0,
+      "weight": 256
+    },
+    "headers": [
+      [
+        ":method",
+        "GET"
+      ],
+      [
+        ":authority",
+        "<host>"
+      ],
+      [
+        ":scheme",
+        "https"
+      ],
+      [
+        ":path",
+        "/"
+      ],
+      [
+        "sec-ch-ua",
+        "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\""
+      ],
+      [
+        "sec-ch-ua-mobile",
+        "?0"
+      ],
+      [
+        "sec-ch-ua-platform",
+        "\"Linux\""
+      ],
+      [
+        "upgrade-insecure-requests",
+        "1"
+      ],
+      [
+        "user-agent",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+      ],
+      [
+        "accept",
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      ],
+      [
+        "sec-fetch-site",
+        "none"
+      ],
+      [
+        "sec-fetch-mode",
+        "navigate"
+      ],
+      [
+        "sec-fetch-user",
+        "?1"
+      ],
+      [
+        "sec-fetch-dest",
+        "document"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate, br, zstd"
+      ],
+      [
+        "accept-language",
+        "en-US,en;q=0.9"
+      ],
+      [
+        "cookie",
+        "<cookie>"
+      ],
+      [
+        "priority",
+        "u=0, i"
+      ]
+    ],
+    "streams": [
+      1,
+      3
+    ],
+    "stream_window_update": 0,
+    "representations": [
+      [
+        "indexed 2",
+        "incremental, name 1",
+        "indexed 7",
+        "indexed 4",
+        "incremental, new name",
+        "incremental, new name raw",
+        "incremental, new name raw",
+        "incremental, new name raw",
+        "incremental, name 58",
+        "incremental, name 19",
+        "incremental, new name",
+        "incremental, new name",
+        "incremental, new name raw",
+        "incremental, new name",
+        "incremental, name 16",
+        "incremental, name 17",
+        "incremental, new name"
+      ],
+      [
+        "indexed 2",
+        "indexed 75",
+        "indexed 7",
+        "indexed 4",
+        "indexed 74",
+        "indexed 73",
+        "indexed 72",
+        "indexed 71",
+        "indexed 70",
+        "indexed 69",
+        "indexed 68",
+        "indexed 67",
+        "indexed 66",
+        "indexed 65",
+        "indexed 64",
+        "indexed 63",
+        "incremental, name 32",
+        "indexed 63"
+      ]
+    ]
+  },
+  "http3": {
+    "raw_client_hello": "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",
+    "tls": {
+      "legacy_version": 771,
+      "ciphers": [
+        4865,
+        4866,
+        4867
+      ],
+      "compression": [
+        0
+      ],
+      "extensions": [
+        0,
+        10,
+        13,
+        16,
+        27,
+        43,
+        45,
+        51,
+        57,
+        17613,
+        51764,
+        65037
+      ],
+      "extension_lengths": {
+        "13": 20,
+        "0": 14,
+        "10": 10,
+        "16": 5,
+        "17613": 5,
+        "57": 86,
+        "43": 3,
+        "51764": 186,
+        "45": 2,
+        "27": 3,
+        "65037": 250,
+        "51": 1258
+      },
+      "sig_algs": [
+        1027,
+        2052,
+        1025,
+        1283,
+        2053,
+        1281,
+        2054,
+        1537,
+        513
+      ],
+      "groups": [
+        4588,
+        29,
+        23,
+        24
+      ],
+      "alpn": [
+        "h3"
+      ],
+      "supported_versions": [
+        772
+      ],
+      "psk_modes": [
+        1
+      ],
+      "cert_compression": [
+        2
+      ],
+      "ech_len": 250,
+      "key_shares": [
+        {
+          "group": 4588,
+          "len": 1216
+        },
+        {
+          "group": 29,
+          "len": 32
+        }
+      ],
+      "ja4": "t13d0312h3_55b375c5d22e_178839b6cec1"
+    },
+    "transport_parameters": [
+      [
+        6,
+        6291456
+      ],
+      [
+        32,
+        65536
+      ],
+      [
+        15,
+        "<0 bytes>"
+      ],
+      [
+        8,
+        100
+      ],
+      [
+        4,
+        15728640
+      ],
+      [
+        12583,
+        "44c2"
+      ],
+      [
+        1,
+        30000
+      ],
+      [
+        17,
+        "0000000100000001?a?a?a?a"
+      ],
+      [
+        9,
+        103
+      ],
+      [
+        636010158379593559,
+        "003393"
+      ],
+      [
+        12584,
+        "4f524947"
+      ],
+      [
+        3,
+        1472
+      ],
+      [
+        5,
+        6291456
+      ],
+      [
+        7,
+        6291456
+      ]
+    ],
+    "settings": [
+      [
+        1,
+        65536
+      ],
+      [
+        6,
+        262144
+      ],
+      [
+        7,
+        100
+      ],
+      [
+        51,
+        1
+      ],
+      [
+        "grease",
+        "grease"
+      ]
+    ],
+    "headers": [
+      [
+        ":method",
+        "GET"
+      ],
+      [
+        ":authority",
+        "<host>"
+      ],
+      [
+        ":scheme",
+        "https"
+      ],
+      [
+        ":path",
+        "/"
+      ],
+      [
+        "sec-ch-ua",
+        "\"Google Chrome\";v=\"159\", \"Not/A)Brand\";v=\"8\", \"Chromium\";v=\"159\""
+      ],
+      [
+        "sec-ch-ua-mobile",
+        "?0"
+      ],
+      [
+        "sec-ch-ua-platform",
+        "\"Linux\""
+      ],
+      [
+        "upgrade-insecure-requests",
+        "1"
+      ],
+      [
+        "user-agent",
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+      ],
+      [
+        "accept",
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+      ],
+      [
+        "sec-fetch-site",
+        "none"
+      ],
+      [
+        "sec-fetch-mode",
+        "navigate"
+      ],
+      [
+        "sec-fetch-user",
+        "?1"
+      ],
+      [
+        "sec-fetch-dest",
+        "document"
+      ],
+      [
+        "accept-encoding",
+        "gzip, deflate, br, zstd"
+      ],
+      [
+        "accept-language",
+        "en-US,en;q=0.9"
+      ],
+      [
+        "cookie",
+        "<cookie>"
+      ],
+      [
+        "priority",
+        "u=0, i"
+      ]
+    ],
+    "representations": [
+      "indexed 17",
+      "without, name 0",
+      "indexed 23",
+      "indexed 1",
+      "without, new name",
+      "without, new name raw",
+      "without, new name raw",
+      "indexed 94",
+      "without, name 95",
+      "without, name 29",
+      "without, new name",
+      "without, new name",
+      "without, new name raw",
+      "without, new name",
+      "without, name 31",
+      "without, name 72",
+      "without, name 5",
+      "without, new name"
+    ],
+    "initial": {
+      "datagram_sizes": [
+        1250,
+        1250
+      ],
+      "scid_len": 0
+    }
+  }
+}

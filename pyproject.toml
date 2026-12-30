@@ -1,0 +1,76 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "camoureq"
+dynamic = ["version"]
+description = "HTTP requests with Chrome's and Firefox's network fingerprints that can solve the anti-bot challenges they meet"
+readme = "README.md"
+license = "LGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE", "native/LICENSE-httpcloak", "native/THIRD_PARTY_LICENSES"]
+requires-python = ">=3.10"
+# browserforge draws the user agent and languages a session presents. The transport is camoureq's own
+# Go library, built into the wheel (hatch_build.py), so there is no HTTP dependency.
+dependencies = ["browserforge==2.1.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "cryptography==51.0.1",
+    "hpack==4.2.0",
+    # The local HTTP/3 server that tests/quiccatcher.py records the QUIC handshake with.
+    "aioquic==1.9.3",
+    "mypy==2.3.1",
+    "ruff==0.17.8",
+]
+
+[dependency-groups]
+# What the wheels workflow builds and checks release files with. auditwheel and delocate verify the
+# compiled library against the platform tag: glibc symbol versions on Linux, the deployment target and
+# architecture on macOS.
+release = [
+    "build==1.6.1",
+    "twine==7.0.0",
+    "auditwheel==6.8.2; sys_platform == 'linux'",
+    "delocate==0.13.0; sys_platform == 'darwin'",
+]
+
+[project.urls]
+Homepage = "https://camoubrowser.com"
+
+[tool.hatch.version]
+path = "camoureq/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["camoureq", "native", "scripts", "tests", "hatch_build.py", "README.md", "CONTRIBUTING.md", "AGENTS.md"]
+exclude = ["camoureq/_transport/lib"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["camoureq"]
+exclude = ["camoureq/_transport/lib"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+# The binding is httpcloak's, kept close to its source so changes there can be followed.
+extend-exclude = ["camoureq/_transport/client.py"]
+
+[tool.mypy]
+[[tool.mypy.overrides]]
+module = "camoureq._transport.client"
+ignore_errors = true
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

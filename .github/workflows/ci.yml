@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  # fingerprints.yml runs it on an update before merging that.
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build instead of the one that started the workflow.
+        type: string
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every platform a wheel is built for (wheels.yml). cgo needs the target's C toolchain, so each
+        # builds on its own runner rather than by cross-compiling.
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: native/go.mod
+          cache-dependency-path: native/go.sum
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -e '.[dev]'
+      - name: Lint
+        run: |
+          .venv/bin/ruff check
+          .venv/bin/mypy --strict camoureq
+          cd native && go vet ./fingerprint ./internal/... ./transport
+          go test ./transport
+          cd third_party/quic-go && go test . ./http3
+      - name: Test
+        run: .venv/bin/pytest
+
+  # The release's wheels and sdist, each wheel installed and run on its platform.
+  wheels:
+    uses: ./.github/workflows/wheels.yml
+    with:
+      ref: ${{ inputs.ref }}
