@@ -27,9 +27,9 @@ class Session:
     """Like `requests.Session`, one per thread.
 
     `proxy` is a proxy URL. With a `captchakraken_key` as well, a challenge it can solve is
-    solved through that same proxy and the request is sent again once with the clearance (beta). Without
-    one, the challenge page comes back with `blocked=True`. `solver`, a `CaptchaKraken`, takes the place
-    of the key to set its options.
+    solved through that same proxy and the request is sent again once with the clearance (not open to new
+    accounts yet). Without one, the challenge page comes back with `blocked=True`. `solver`, a
+    `CaptchaKraken`, takes the place of the key to set its options.
 
     `managed` is for the mode that brings its own proxies and solving; it has not launched, and
     asking for it raises `ManagedComingSoon`.
